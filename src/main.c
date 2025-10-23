@@ -14,8 +14,6 @@ int usados[MAX_INTENT];
 int n_usados = 0;
 
 // "El ataque se llevó a cabo accediendo a t direcciones IP distintas durante t minutos consecutivos"
-/* int ips_atacantes[MAX_MINUTES]; */
-/* int I[MAX_USERS][MAX_MINUTES]; */
 
 // Ejemplar de prueba
 int ips_atc[MAX_MINS] = {11, 22, 33, 44};
