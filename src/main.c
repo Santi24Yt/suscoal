@@ -166,7 +166,11 @@ void printinit()
 
 int main()
 {
-  srand(time(NULL));
+  #ifdef SEMILLA
+    srand(SEMILLA);
+  #else
+    srand(time(NULL));
+  #endif
 
   init();
   fillrand();
