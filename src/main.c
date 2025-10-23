@@ -34,6 +34,12 @@ int** I;
  */
 void init()
 {
+  #ifdef NOCONV
+  n_usrs = 5;
+  n_mins = 4;
+  k = 2;
+  #endif
+
   // "El ataque se llevó a cabo accediendo a t direcciones IP distintas durante t minutos consecutivos"
   ips_atc = (int*)calloc(n_mins, sizeof(int));
   I = (int**)calloc(n_usrs, sizeof(int*));
@@ -257,6 +263,11 @@ int adivinanint()
       printf("}\n");
       return 1;
     }
+
+    if (intento % 10000 == 0)
+    {
+      printf("(%d) procesando...\n", intento);
+    }
   }
   // Si no se encuentra ninguna en el número de intentos indicarlo con 0
   return 0;
@@ -275,29 +286,34 @@ void printinit()
   putchar('\n');
   printf("num. mins. (%d) = num. ips (%d)\n", n_mins, n_mins);
   printf("ips atacadas (%d): ", n_mins);
+  printf("buscando coalicion sospechosa de tamaño %d\n", k);
   for (int i = 0; i < n_mins; i++)
   {
     printf("%d   ", ips_atc[i]);
   }
   putchar('\n');
-  puts("----- registros");
-  puts("usuario : ips accedidas");
-  for (int i = 0; i < n_usrs; i++)
+  // Si hay a lo más 10 minutos imprimir el estado inicial (en otro caso solo imprimirá la solución)
+  if (n_mins <= 10)
   {
-    printf("u%d : \t", i);
-    for (int j = 0; j < n_mins; j++)
+    puts("----- registros");
+    puts("usuario : ips accedidas");
+    for (int i = 0; i < n_usrs; i++)
     {
-      int ip = I[i][j];
-      if (ip == 0)
+      printf("u%d : \t", i);
+      for (int j = 0; j < n_mins; j++)
       {
-        printf("--\t");
-      } else {
-        printf("%d\t", ip);
+        int ip = I[i][j];
+        if (ip == 0)
+        {
+          printf("--\t");
+        } else {
+          printf("%d\t", ip);
+        }
       }
+      putchar('\n');
     }
-    putchar('\n');
+    puts("----- end\n");
   }
-  puts("----- end\n");
 }
 
 /**
@@ -368,11 +384,14 @@ void createdotfile()
 // Función main
 int main()
 {
+  time_t semilla;
   // En caso de que se indique una semilla usar una semilla, si no usar una aleatoria
   #ifdef SEMILLA
-    srand(SEMILLA);
+  semilla = SEMILLA;
+  srand(SEMILLA);
   #else
-    srand(time(NULL));
+  semilla = time(NULL);
+  srand(semilla);
   #endif
 
   // Modos de ejecución
@@ -394,11 +413,7 @@ int main()
   desdevertex(15, 20, arist, 5);
   #endif
 
-  // Si hay a lo más 10 minutos imprimir el estado inicial (en otro caso solo imprimirá la solución)
-  if (n_mins <= 10)
-  {
-    printinit();
-  }
+  printinit();
 
   // Adivinar solución y verificarla
   puts("<(num. intento) msg>");
@@ -439,6 +454,8 @@ int main()
   putchar('\n');
   putchar('\n');
   #endif
+
+  printf("semilla: %ld\n", semilla);
 
   // Liberar la memoria dinámica
   free(ips_atc);
