@@ -7,7 +7,7 @@
 int n_usrs = 5;
 int n_mins = 4;
 int k = 2;
-int n_intent = 32;
+int n_intent = 20;
 int* usados;
 int n_usados = 0;
 
@@ -40,7 +40,10 @@ void init()
   // I[3][3] = 44;
   // I[4][2] = 33;
   // I[4][3] = 44;
+}
 
+void fillrand()
+{
   for (int i = 0; i < n_mins; i++)
   {
     ips_atc[i] = i+1;
@@ -166,7 +169,11 @@ int main()
   srand(time(NULL));
 
   init();
-  printinit();
+  fillrand();
+  if (n_mins <= 10)
+  {
+    printinit();
+  }
 
   puts("<(num. intento) msg>");
   if (!adivinanint())
