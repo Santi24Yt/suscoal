@@ -1,15 +1,18 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+#include "uriencode.h"
 
 #define ATK_PROB 50
 
 int n_usrs = 5;
 int n_mins = 4;
 int k = 2;
-int n_intent = 20;
+int n_intent = 100;
 int* usados;
 int n_usados = 0;
+int* sol;
+int n_sol = 0;
 
 int* ips_atc;
 int** I;
@@ -22,6 +25,10 @@ void init()
   for (int i = 0; i < n_usrs; i++)
   {
     I[i] = (int*)calloc(n_mins, sizeof(int));
+  }
+  if (n_intent > (1 << n_usrs))
+  {
+    n_intent = (1 << n_usrs);
   }
   usados = (int*)calloc(n_intent, sizeof(int));
 
@@ -40,6 +47,28 @@ void init()
   // I[3][3] = 44;
   // I[4][2] = 33;
   // I[4][3] = 44;
+}
+
+void desdevertex(int n_vert, int n_arist, int arist[][2], int k_cover)
+{
+  n_usrs = n_vert;
+  n_mins = n_arist;
+  k = k_cover;
+
+  init();
+
+  for (int i = 0; i < n_arist; i++)
+  {
+    ips_atc[i] = i+1;
+  }
+
+  for (int i = 0; i < n_arist; i++)
+  {
+    int a = arist[i][0];
+    int b = arist[i][1];
+    I[a][i] = ips_atc[i];
+    I[b][i] = ips_atc[i];
+  }
 }
 
 void fillrand()
@@ -117,6 +146,13 @@ int adivinanint()
 
     if (n_coal > 0 && n_coal <= k && verificador(coal, n_coal))
     {
+      sol = (int*)calloc(n_coal, sizeof(int));
+      n_sol = n_coal;
+      for (int i = 0; i < n_coal; i++)
+      {
+        sol[i] = coal[i];
+      }
+
       printf("(%d) coal { ", intento + 1);
       for (int i_coal = 0; i_coal < n_coal; i_coal++)
       {
@@ -164,6 +200,65 @@ void printinit()
   puts("----- end\n");
 }
 
+void createdotfile()
+{
+  FILE *f = fopen("res.dot", "w");
+  if (!f)
+  {
+    perror("error al crear archivo");
+    return;
+  }
+
+  fprintf(f, "graph G {\n");
+
+  for (int u = 0; u < n_usrs; u++)
+  {
+    int coal = 0;
+    for (int i = 0; i < n_sol; i++)
+    {
+      if (sol[i] == u)
+      {
+        coal = 1;
+        break;
+      }
+    }
+    if (coal)
+    {
+      fprintf(f, "  u%d [style=filled, fillcolor=red, shape=circle];\n", u);
+    } else {
+      fprintf(f, "  u%d [shape=circle];\n", u);
+    }
+  }
+
+  for (int m = 0; m < n_mins; m++)
+  {
+    int acceden[n_usrs];
+    int n_acc = 0;
+
+    for (int u = 0; u < n_usrs; u++)
+    {
+      if (I[u][m] == ips_atc[m])
+      {
+        acceden[n_acc] = u;
+        n_acc++;
+      }
+    }
+
+    for (int i = 0; i < n_acc; i++)
+    {
+      for (int j = i + 1; j < n_acc; j++)
+      {
+        fprintf(f, "  u%d -- u%d [label=\"m%d\", fontsize=10];\n", acceden[i], acceden[j], m);
+      }
+    }
+  }
+
+  fprintf(f, "}\n");
+
+  fclose(f);
+  printf("archivo creado: res.dot\n");
+}
+
 int main()
 {
   #ifdef SEMILLA
@@ -172,8 +267,21 @@ int main()
     srand(time(NULL));
   #endif
 
+  #ifdef NOCONV
   init();
   fillrand();
+  #else
+  int arist[6][2] = {
+    {0,1},
+    {0,2},
+    {1,2},
+    {1,3},
+    {2,4},
+    {3,4}
+  };
+  desdevertex(5, 6, arist, 3);
+  #endif
+
   if (n_mins <= 10)
   {
     printinit();
@@ -190,6 +298,29 @@ int main()
     }
   }
 
+  putchar('\n');
+  createdotfile();
+  puts("ver en linea: ");
+  putchar('\n');
+  printf("https://dreampuf.github.io/GraphvizOnline/?engine=dot#");
+  FILE *file = fopen("res.dot", "r");
+  if (file)
+  {
+    char line[1024];
+    while (fgets(line, sizeof(line), file))
+    {
+      char *encoded = uri_encode(line);
+      if (encoded)
+      {
+        printf("%s", encoded);
+        free(encoded);
+      }
+    }
+    fclose(file);
+  }
+  putchar('\n');
+  putchar('\n');
+
   free(ips_atc);
   for (int i = 0; i < n_usrs; i++)
   {
@@ -197,6 +328,7 @@ int main()
   }
   free(I);
   free(usados);
+  free(sol);
 
   return 0;
 }
