@@ -178,7 +178,12 @@ int main()
   puts("<(num. intento) msg>");
   if (!adivinanint())
   {
-    printf("(%d) 404: no encontrada en %d intentos (max: %d).\n", n_intent, n_intent, (1 << n_usrs));
+    if (n_intent >= (1 << n_usrs))
+    {
+      printf("(%d) no existe %d de %d posibilidades probadas", n_intent, (1 << n_usrs));
+    } else {
+      printf("(%d) 404: no encontrada en %d intentos (max: %d).\n", n_intent, n_intent, (1 << n_usrs));
+    }
   }
 
   free(ips_atc);
