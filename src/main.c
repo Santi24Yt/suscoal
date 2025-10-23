@@ -2,13 +2,12 @@
 #include <stdlib.h>
 #include <time.h>
 #include "uriencode.h"
+#include "config.h"
 
-#define ATK_PROB 50
-
-int n_usrs = 5;
-int n_mins = 4;
-int k = 2;
-int n_intent = 100;
+int n_usrs = NUM_USUARIOS;
+int n_mins = NUM_MINUTOS;
+int k = K;
+int n_intent = NUM_INTENTOS;
 int* usados;
 int n_usados = 0;
 int* sol;
@@ -32,21 +31,22 @@ void init()
   }
   usados = (int*)calloc(n_intent, sizeof(int));
 
-  // Ejemplar de prueba
-  // ips_atc[0] = 11;
-  // ips_atc[1] = 22;
-  // ips_atc[2] = 33;
-  // ips_atc[3] = 44;
+  #ifdef NOCONV
+  ips_atc[0] = 11;
+  ips_atc[1] = 22;
+  ips_atc[2] = 33;
+  ips_atc[3] = 44;
 
-  // I[0][0] = 11;
-  // I[1][1] = 22;
-  // I[1][2] = 33;
-  // I[2][3] = 44;
-  // I[3][0] = 11;
-  // I[3][1] = 22;
-  // I[3][3] = 44;
-  // I[4][2] = 33;
-  // I[4][3] = 44;
+  I[0][0] = 11;
+  I[1][1] = 22;
+  I[1][2] = 33;
+  I[2][3] = 44;
+  I[3][0] = 11;
+  I[3][1] = 22;
+  I[3][3] = 44;
+  I[4][2] = 33;
+  I[4][3] = 44;
+  #endif
 }
 
 void desdevertex(int n_vert, int n_arist, int arist[][2], int k_cover)
@@ -87,6 +87,23 @@ void fillrand()
     }
   }
 }
+
+#ifdef RANDGRAPH
+int(* randarist())[2]
+{
+  int (*arist)[2] = calloc(N_ARIST, sizeof(int[2]));
+
+  for (int i = 0; i < N_ARIST; i++)
+  {
+    arist[i][0] = rand() % N_VERT;
+    do {
+      arist[i][1] = rand() % N_VERT;
+    } while(arist[i][0] == arist[i][1]);
+  }
+
+  return arist;
+}
+#endif
 
 int verificador(int coal[], int n_coal)
 {
@@ -267,19 +284,22 @@ int main()
     srand(time(NULL));
   #endif
 
-  #ifdef NOCONV
+  #ifdef RANDNOCONV
   init();
   fillrand();
+  #elif defined(NOCONV)
+  init();
+  #elif defined(RANDGRAPH)
+  #define GRAPH
+  int (*arist)[2] = randarist();
+  desdevertex(N_VERT, N_ARIST, arist, K_VC);
   #else
-  int arist[6][2] = {
-    {0,1},
-    {0,2},
-    {1,2},
-    {1,3},
-    {2,4},
-    {3,4}
+  #define GRAPH
+  int arist[20][2] = {
+        {0,5}, {0,6}, {1,6}, {1,7}, {2,7}, {2,8}, {3,8}, {3,9}, {4,9}, {4,10},
+        {0,10}, {1,11}, {2,12}, {3,13}, {4,14}, {0,11}, {1,12}, {2,13}, {3,14}, {4,5}
   };
-  desdevertex(5, 6, arist, 3);
+  desdevertex(15, 20, arist, 5);
   #endif
 
   if (n_mins <= 10)
@@ -298,6 +318,7 @@ int main()
     }
   }
 
+  #ifdef GRAPH
   putchar('\n');
   createdotfile();
   puts("ver en linea: ");
@@ -320,6 +341,7 @@ int main()
   }
   putchar('\n');
   putchar('\n');
+  #endif
 
   free(ips_atc);
   for (int i = 0; i < n_usrs; i++)
