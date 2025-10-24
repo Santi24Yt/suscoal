@@ -14,11 +14,6 @@ int k = K;
 // Número de intentos de adivinación aleatoria, si no es igual al máximo puede que no encuentre una solución
 // max = 2^n
 unsigned long long n_intent = NUM_INTENTOS;
-// Arreglo de casos que ya se han usados para no repetir, tamaño = número de intentos (max = 2^n)
-// se recorre cada que hacemos un intento, no es eficiente ni en memoria ni tiempo si el número de intentos es muy grande
-unsigned long long* usados;
-// Tamaño actual del arreglo de casos usados
-unsigned long long n_usados = 0;
 // Arreglo para guardar solución
 int* sol;
 // Tamaño del arreglo
@@ -53,7 +48,6 @@ void init()
   {
     n_intent = (1 << (unsigned long long)(n_usrs-1));
   }
-  usados = (unsigned long long*)calloc(n_intent, sizeof(unsigned long long));
 
   // Si estamos en modo que no convierte desde vertex cover y no aleatorio inicializarlos con
   // un caso particular de ejemplo de coalición sospechosa
@@ -208,28 +202,6 @@ int adivinanint()
     // u5 u4 u3 u2 u1 u0
     // si un = 1 entonces en este caso si lo consideramos parte de la coalición
     unsigned long long mask = (unsigned long long)rand() % (1ull << (unsigned long long)(n_usrs-1));
-    // Bandera para indicar si es necesario repetir la generación aleatoria del caso para que no se repita
-    int rep = 0;
-
-    // Revisar si ya fue usado ese caso y generar uno nuevo, repetir hasta encontrar uno que no haya sido usado
-    // mientras más cerca estemos de haber usado todos los casos más se va a tardar.
-    // Técnicamente podría nunca acabar si tenemos la mala suerte de nunca generar los últimos casos (es basado en probabilidad)
-    do {
-      rep = 0;
-      for (unsigned long long i_usd = 0; i_usd < n_usados; i_usd++)
-      {
-        if (usados[i_usd] == mask)
-        {
-          rep = 1;
-          mask = (unsigned long long)rand() % (1ull << (unsigned long long)(n_usrs-1));
-          break;
-        }
-      }
-    } while (rep);
-
-    // Añadir el nuevo caso a los casos usados
-    usados[n_usados] = mask;
-    n_usados++;
 
     // Añadir a los usuarios a la posible coalición basado en los bits
     for (int usr = 0; usr < n_usrs; usr++)
@@ -264,7 +236,7 @@ int adivinanint()
       return 1;
     }
 
-    if (intento % 100000ull == 0)
+    if (intento % 1000000ull == 0)
     {
       printf("(%llu) procesando...\n", intento);
     }
@@ -464,7 +436,6 @@ int main()
     free(I[i]);
   }
   free(I);
-  free(usados);
   free(sol);
   #ifdef RANDGRAPH
   free(arist);

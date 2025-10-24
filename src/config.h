@@ -1,6 +1,5 @@
-// Número de intentos (idealmente no más de 2*10^9, ocupa mucha memoria, este caso 16gb en teoría)
-// 2*10^9 -> 16gb    2*10^8 -> 1.6gb    2*10^7 -> 160mb
-#define NUM_INTENTOS 200000000
+// Número de intentos (max. INT64_MAX)
+#define NUM_INTENTOS 20000000000
 
 // Parámetros para ejemplares generados al azar
 // Probabilidad de que un usuario acceda (ataque) una ip
@@ -12,7 +11,7 @@
 // Número de minutos 
 #define NUM_MINUTOS 60
 // Tamaño máximo de la coalición, mientras más pequeño más dificil es encontrarla, mínimo 2 ya que sino no sería una coalición
-#define K 5
+#define K 4
 
 // Definir una semilla en el config
 // #define SEMILLA 1
@@ -31,7 +30,7 @@
 // es mucho más lenta que el ejemplar aleatorio ya que las aristas se pueden repetir
 // #define RANDGRAPH
 
-// Número de vertices = número de usuarios, entonces debe ser <= 30, tiempo O(2^n)
+// Número de vertices = número de usuarios, entonces debe ser <= 64, tiempo O(2^n)
 // #define N_VERT 20
 // Número de aristas = número de minutos
 // #define N_ARIST 150
