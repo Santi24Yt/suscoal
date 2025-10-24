@@ -11,14 +11,6 @@ int n_usrs = NUM_USUARIOS;
 int n_mins = NUM_MINUTOS;
 // Coalición de tamaño a lo más k
 int k = K;
-// Número de intentos de adivinación aleatoria, si no es igual al máximo puede que no encuentre una solución
-// max = 2^n
-int n_intent = NUM_INTENTOS;
-// Arreglo de casos que ya se han usados para no repetir, tamaño = número de intentos (max = 2^n)
-// se recorre cada que hacemos un intento, no es eficiente ni en memoria ni tiempo si el número de intentos es muy grande
-int* usados;
-// Tamaño actual del arreglo de casos usados
-int n_usados = 0;
 // Arreglo para guardar solución
 int* sol;
 // Tamaño del arreglo
@@ -47,13 +39,6 @@ void init()
   {
     I[i] = (int*)calloc(n_mins, sizeof(int));
   }
-  // Si el número de intentos es mayor al número total de casos entonces realizar solo los intentos
-  // necesarios para cubrir todos los casos
-  if (n_intent > (1 << n_usrs))
-  {
-    n_intent = (1 << n_usrs);
-  }
-  usados = (int*)calloc(n_intent, sizeof(int));
 
   // Si estamos en modo que no convierte desde vertex cover y no aleatorio inicializarlos con
   // un caso particular de ejemplo de coalición sospechosa
@@ -198,43 +183,22 @@ int verificador(int coal[], int n_coal)
  */
 int adivinanint()
 {
-  for (int intento = 0; intento < n_intent; intento++)
+  
+  unsigned long long total = 1ull << (unsigned long long)(n_usrs-1);
+  // Bits que representan nuestro caso ej.
+  //  0  1  1  0  1  0
+  // u5 u4 u3 u2 u1 u0
+  // si un = 1 entonces en este caso si lo consideramos parte de la coalición
+  for (unsigned long long mask = 0; mask < total; mask++)
   {
     // Arreglo para guardar la posible coalición, tamaño máximo = número de usuarios
     int coal[n_usrs];
     int n_coal = 0;
-    // Bits que representan nuestro caso aleatorio ej.
-    //  0  1  1  0  1  0
-    // u5 u4 u3 u2 u1 u0
-    // si un = 1 entonces en este caso si lo consideramos parte de la coalición
-    int mask = rand() % (1 << n_usrs);
-    // Bandera para indicar si es necesario repetir la generación aleatoria del caso para que no se repita
-    int rep = 0;
-
-    // Revisar si ya fue usado ese caso y generar uno nuevo, repetir hasta encontrar uno que no haya sido usado
-    // mientras más cerca estemos de haber usado todos los casos más se va a tardar.
-    // Técnicamente podría nunca acabar si tenemos la mala suerte de nunca generar los últimos casos (es basado en probabilidad)
-    do {
-      rep = 0;
-      for (int i_usd = 0; i_usd < n_usados; i_usd++)
-      {
-        if (usados[i_usd] == mask)
-        {
-          rep = 1;
-          mask = rand() % (1 << n_usrs);
-          break;
-        }
-      }
-    } while (rep);
-
-    // Añadir el nuevo caso a los casos usados
-    usados[n_usados] = mask;
-    n_usados++;
 
     // Añadir a los usuarios a la posible coalición basado en los bits
     for (int usr = 0; usr < n_usrs; usr++)
     {
-      if (mask & (1 << usr))
+      if (mask & (unsigned long long)(1 << usr))
       {
         coal[n_coal] = usr;
         n_coal++;
@@ -255,7 +219,7 @@ int adivinanint()
       }
 
       // Imprimir la solución y en que número de intento se encontró
-      printf("(%d) coal { ", intento + 1);
+      printf("(%llu) coal { ", mask + 1);
       for (int i_coal = 0; i_coal < n_coal; i_coal++)
       {
         printf("u%d ", coal[i_coal] + 1);
@@ -264,9 +228,9 @@ int adivinanint()
       return 1;
     }
 
-    if (intento % 10000 == 0)
+    if (mask % (unsigned long long)10000000 == 0)
     {
-      printf("(%d) procesando...\n", intento);
+      printf("(%llu) procesando...\n", mask);
     }
   }
   // Si no se encuentra ninguna en el número de intentos indicarlo con 0
@@ -419,13 +383,7 @@ int main()
   puts("<(num. intento) msg>");
   if (!adivinanint())
   {
-    // Si ya se hicieron todos los intentos imprimir la solución o si no se encontró entonces no existe para ese k
-    if (n_intent >= (1 << n_usrs))
-    {
-      printf("(%d) no existe %d de %d posibilidades probadas", n_intent, (1 << n_usrs));
-    } else {
-      printf("(%d) 404: no encontrada en %d intentos (max: %d).\n", n_intent, n_intent, (1 << n_usrs));
-    }
+    printf("(%llu) no existe %llu de %llu casos probados\n", (unsigned long long)(1 << n_usrs-1), (unsigned long long)(1 << n_usrs-1));
   }
 
   // Si estamos en cualquiera de los modos que inicia con una gráfica crear archivo .dot y desplegar link para ver en línea la gráfica
@@ -464,7 +422,6 @@ int main()
     free(I[i]);
   }
   free(I);
-  free(usados);
   free(sol);
   #ifdef RANDGRAPH
   free(arist);

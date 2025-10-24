@@ -1,11 +1,8 @@
-// Número de intentos (idealmente no más de 2*10^9) el máximo es INT32_MAX = 2,147,483,647
-#define NUM_INTENTOS 2000000000
-
 // Parámetros para ejemplares generados al azar
 // Probabilidad de que un usuario acceda (ataque) una ip
 #define ATK_PROB 50
-// Número de usuarios (DEBE SER MENOR O IGUAL A 30) también tener encuenta que la complejidad es O(2^n)
-#define NUM_USUARIOS 30
+// Número de usuarios (DEBE SER MENOR O IGUAL A 64) también tener encuenta que la complejidad es O(2^n)
+#define NUM_USUARIOS 64
 // Número de minutos 
 #define NUM_MINUTOS 60
 // Tamaño máximo de la coalición, mientras más pequeño más dificil es encontrarla, mínimo 2 ya que sino no sería una coalición
@@ -28,9 +25,9 @@
 // es mucho más lenta que el ejemplar aleatorio ya que las aristas se pueden repetir
 // #define RANDGRAPH
 
-// Número de vertices = número de usuarios, entonces debe ser <= 30, tiempo O(2^n)
+// Número de vertices = número de usuarios, entonces debe ser <= 64, tiempo O(2^n)
 // #define N_VERT 20
 // Número de aristas = número de minutos
-// #define N_ARIST 150
+// #define N_ARIST 100
 // k de la cubierta de vértices, mientras más pequeño más difícil
 // #define K_VC 15
