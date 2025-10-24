@@ -19,6 +19,10 @@ es imposible realmente llegar al intento 2*10^9 es prácticamente imposible
 las ejecuciones largas pero razonables toman alrededor de 30 mins
 usar ejemplares pequeños si no quieren esperar bastante
 si exploraramos todos los casos en vez de generarlos aleatoriamente posiblemente acabaríamos más rápido
+en algunos casos pero no en todos, en particular dependiendo de cuál sea la solución puede que se encuentre
+al final de nuestros casos que recorremos secuencialmente, por eso se prefirió hacerlo al azar aunque sea
+mucho menos eficiente pero existe la probabilidad de que acabe más rápido
+también para hacerlo más eficiente se podría usar los casos aleatorios con repetición
 
 ejemplos:
 vertex cover ejemplo de prueba (default):
