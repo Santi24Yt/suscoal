@@ -24,6 +24,11 @@ al final de nuestros casos que recorremos secuencialmente, por eso se prefirió 
 mucho menos eficiente pero existe la probabilidad de que acabe más rápido
 también para hacerlo más eficiente se podría usar los casos aleatorios con repetición
 
+todas las otras versiones se pueden encontrar en las ramas del repositorio
+todos los casos: allcases
+aleatorio con repetición: randrepetit
+aleatorio sin repetición: main
+
 ejemplos:
 vertex cover ejemplo de prueba (default):
 config.h:
