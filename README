@@ -28,6 +28,7 @@ todas las otras versiones se pueden encontrar en las ramas del repositorio
 todos los casos (recomendado para ejemplares pequeños): allcases
 aleatorio con repetición (recomendado para ejemplares grandes): randrepetit
 aleatorio sin repetición (recomendado para ejemplares medianos): main
+repo: https://github.com/Santi24Yt/suscoal
 
 ejemplos:
 vertex cover ejemplo de prueba (default):
