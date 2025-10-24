@@ -25,9 +25,9 @@ mucho menos eficiente pero existe la probabilidad de que acabe más rápido
 también para hacerlo más eficiente se podría usar los casos aleatorios con repetición
 
 todas las otras versiones se pueden encontrar en las ramas del repositorio
-todos los casos: allcases
-aleatorio con repetición: randrepetit
-aleatorio sin repetición: main
+todos los casos (recomendado para ejemplares pequeños): allcases
+aleatorio con repetición (recomendado para ejemplares grandes): randrepetit
+aleatorio sin repetición (recomendado para ejemplares medianos): main
 
 ejemplos:
 vertex cover ejemplo de prueba (default):
@@ -52,15 +52,18 @@ https://dreampuf.github.io/GraphvizOnline/?engine=dot#graph%20G%20%7B%0A%20%20u0
 semilla: 1761253612
 
 
-no vertex cover, máximo de usuarios (30), 60 mins, k = 4 y 2*10^9 intentos:
+no vertex cover, 30 usuarios, 60 mins, k = 4 y 2*10^8 intentos:
 config.h:
-// Número de intentos (idealmente no más de 2*10^9) el máximo es INT32_MAX = 2,147,483,647
-#define NUM_INTENTOS 2000000000
+// Número de intentos (idealmente no más de 2*10^9, ocupa mucha memoria, este caso 16gb en teoría)
+// 2*10^9 -> 16gb    2*10^8 -> 1.6gb    2*10^7 -> 160mb
+#define NUM_INTENTOS 200000000
 
 // Parámetros para ejemplares generados al azar
 // Probabilidad de que un usuario acceda (ataque) una ip
 #define ATK_PROB 50
-// Número de usuarios (DEBE SER MENOR O IGUAL A 30) también tener encuenta que la complejidad es O(2^n)
+// Número de usuarios (DEBE SER MENOR O IGUAL A 64) también tener encuenta que la complejidad es O(2^n)
+// sin tomar en cuenta todo el tiempo extra y memoria que usamos para generar el caso al azar sin repetir, pero puede que
+// encontremos la respuesta antes, solo es el peor caso
 #define NUM_USUARIOS 30
 // Número de minutos 
 #define NUM_MINUTOS 60
@@ -81,11 +84,15 @@ config.h:
 // #define EXGRAPH
 
 // Conversion desde vertex cover con ejemplar generado aleatoriamente requiere los parámetros de abajo (N_VERT, N_ARIST, K_VC)
+// es mucho más lenta que el ejemplar aleatorio ya que las aristas se pueden repetir
 // #define RANDGRAPH
 
-// #define N_VERT 5
-// #define N_ARIST 6
-// #define K_VC 2
+// Número de vertices = número de usuarios, entonces debe ser <= 30, tiempo O(2^n)
+// #define N_VERT 20
+// Número de aristas = número de minutos
+// #define N_ARIST 150
+// k de la cubierta de vértices, mientras más pequeño más difícil
+// #define K_VC 15
 
 resultado:
 <(num. intento) msg>
@@ -100,20 +107,23 @@ semilla: 1761251173
 
 (tuvimos mucha suerte al encontrar este resultado tan rápido siendo que tomamos valores tan altos)
 
-vertex cover 20 vertices, 150 aristas, k = 15, 2*10^9 intentos:
+vertex cover 20 vertices, 150 aristas, k = 15, 2*10^8 intentos:
 config.h:
-// Número de intentos (idealmente no más de 2*10^9) el máximo es INT32_MAX = 2,147,483,647
-#define NUM_INTENTOS 2000000000
+// Número de intentos (idealmente no más de 2*10^9, ocupa mucha memoria, este caso 16gb en teoría)
+// 2*10^9 -> 16gb    2*10^8 -> 1.6gb    2*10^7 -> 160mb
+#define NUM_INTENTOS 200000000
 
 // Parámetros para ejemplares generados al azar
 // Probabilidad de que un usuario acceda (ataque) una ip
 #define ATK_PROB 50
-// Número de usuarios (DEBE SER MENOR O IGUAL A 30) también tener encuenta que la complejidad es O(2^n)
-#define NUM_USUARIOS 30
+// Número de usuarios (DEBE SER MENOR O IGUAL A 64) también tener encuenta que la complejidad es O(2^n)
+// sin tomar en cuenta todo el tiempo extra y memoria que usamos para generar el caso al azar sin repetir, pero puede que
+// encontremos la respuesta antes, solo es el peor caso
+#define NUM_USUARIOS 64
 // Número de minutos 
 #define NUM_MINUTOS 60
 // Tamaño máximo de la coalición, mientras más pequeño más dificil es encontrarla, mínimo 2 ya que sino no sería una coalición
-#define K 4
+#define K 5
 
 // Definir una semilla en el config
 // #define SEMILLA 1

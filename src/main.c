@@ -214,6 +214,7 @@ int adivinanint()
     // Revisar si ya fue usado ese caso y generar uno nuevo, repetir hasta encontrar uno que no haya sido usado
     // mientras más cerca estemos de haber usado todos los casos más se va a tardar.
     // Técnicamente podría nunca acabar si tenemos la mala suerte de nunca generar los últimos casos (es basado en probabilidad)
+    // no es eficiente ya que no usamos una estructura de datos que nos de mejor tiempo de búsqueda
     do {
       rep = 0;
       for (unsigned long long i_usd = 0; i_usd < n_usados; i_usd++)
