@@ -1,15 +1,18 @@
-// Número de intentos (idealmente no más de 2*10^9) el máximo es INT32_MAX = 2,147,483,647
-#define NUM_INTENTOS 2000000000
+// Número de intentos (idealmente no más de 2*10^9, ocupa mucha memoria, este caso 16gb en teoría)
+// 2*10^9 -> 16gb    2*10^8 -> 1.6gb    2*10^7 -> 160mb
+#define NUM_INTENTOS 200000000
 
 // Parámetros para ejemplares generados al azar
 // Probabilidad de que un usuario acceda (ataque) una ip
 #define ATK_PROB 50
-// Número de usuarios (DEBE SER MENOR O IGUAL A 30) también tener encuenta que la complejidad es O(2^n)
-#define NUM_USUARIOS 30
+// Número de usuarios (DEBE SER MENOR O IGUAL A 64) también tener encuenta que la complejidad es O(2^n)
+// sin tomar en cuenta todo el tiempo extra y memoria que usamos para generar el caso al azar sin repetir, pero puede que
+// encontremos la respuesta antes, solo es el peor caso
+#define NUM_USUARIOS 64
 // Número de minutos 
 #define NUM_MINUTOS 60
 // Tamaño máximo de la coalición, mientras más pequeño más dificil es encontrarla, mínimo 2 ya que sino no sería una coalición
-#define K 4
+#define K 5
 
 // Definir una semilla en el config
 // #define SEMILLA 1
